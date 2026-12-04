@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
           onStepBlurRadius = viewModel::stepBlurRadius,
           onSaturationChange = viewModel::setSaturation,
           onStepSaturation = viewModel::stepSaturation,
+          onBlurModeChange = viewModel::setBlurMode,
           onSelectPreset = viewModel::applyPreset,
           onResetDefaults = viewModel::resetDefaults,
           onToggleHooksExpanded = viewModel::toggleHooksExpanded,

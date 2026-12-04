@@ -31,4 +31,16 @@
     <string name="cd_decrease_saturation">Decrease saturation</string>
     <string name="cd_increase_saturation">Increase saturation</string>
     <string name="cd_wallpaper_preview">Simulated One UI Home wallpaper behind frosted widget card</string>
+    <string name="blur_mode_label">Blur Engine Mode</string>
+    <string name="blur_mode_auto">Auto</string>
+    <string name="blur_mode_window">Window (0)</string>
+    <string name="blur_mode_canvas">Canvas (1)</string>
+    <string name="blur_mode_captured">Captured (2)</string>
+    <string name="blur_mode_hint_no_sf">SurfaceFlinger window blur is disabled on this device. Try Captured (2) or Canvas (1) if Auto shows no blur.</string>
+    <string name="diagnostics_title">Device &amp; Hook Diagnostics</string>
+    <string name="diag_ram_label">Physical RAM</string>
+    <string name="diag_sf_blur_label">SF Background Blur</string>
+    <string name="diag_cross_window_label">Cross-Window Blur</string>
+    <string name="diag_launcher_label">One UI Home</string>
+    <string name="diag_not_installed">Not installed</string>
 </resources>

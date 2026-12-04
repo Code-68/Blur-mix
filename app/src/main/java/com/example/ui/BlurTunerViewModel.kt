@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.data.BlurMode
 import com.example.data.BlurPrefsRepository
 import com.example.data.BlurPreset
 import com.example.data.BlurSettings
+import com.example.data.DeviceDiagnostics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +24,14 @@ sealed interface RestartEvent {
 
 data class BlurTunerUiState(
   val settings: BlurSettings = BlurSettings(),
+  val diagnostics: DeviceDiagnostics =
+    DeviceDiagnostics(
+      totalRamGb = "--",
+      isLowRamDevice = false,
+      sfBackgroundBlurSupported = null,
+      crossWindowBlurEnabled = null,
+      launcherVersion = null,
+    ),
   val isRestarting: Boolean = false,
   val hooksExpanded: Boolean = false,
   val restartEvent: RestartEvent? = null,
@@ -30,7 +40,12 @@ data class BlurTunerUiState(
 class BlurTunerViewModel(private val repository: BlurPrefsRepository) : ViewModel() {
 
   private val _uiState =
-    MutableStateFlow(BlurTunerUiState(settings = repository.loadSettings()))
+    MutableStateFlow(
+      BlurTunerUiState(
+        settings = repository.loadSettings(),
+        diagnostics = repository.readDiagnostics(),
+      )
+    )
   val uiState: StateFlow<BlurTunerUiState> = _uiState.asStateFlow()
 
   val presets: List<BlurPreset> =
@@ -47,7 +62,8 @@ class BlurTunerViewModel(private val repository: BlurPrefsRepository) : ViewMode
   }
 
   fun setBlurRadius(radius: Int) {
-    val clamped = snapAndClamp(radius, BlurSettings.MIN_RADIUS, BlurSettings.MAX_RADIUS, BlurSettings.RADIUS_STEP)
+    val clamped =
+      snapAndClamp(radius, BlurSettings.MIN_RADIUS, BlurSettings.MAX_RADIUS, BlurSettings.RADIUS_STEP)
     repository.saveBlurRadius(clamped)
     _uiState.update { it.copy(settings = it.settings.copy(blurRadius = clamped)) }
   }
@@ -72,6 +88,11 @@ class BlurTunerViewModel(private val repository: BlurPrefsRepository) : ViewMode
     setSaturation(_uiState.value.settings.saturation + delta)
   }
 
+  fun setBlurMode(mode: BlurMode) {
+    repository.saveBlurMode(mode)
+    _uiState.update { it.copy(settings = it.settings.copy(blurMode = mode)) }
+  }
+
   fun applyPreset(preset: BlurPreset) {
     repository.saveEnabled(true)
     repository.saveBlurRadius(preset.blurRadius)
@@ -92,6 +113,7 @@ class BlurTunerViewModel(private val repository: BlurPrefsRepository) : ViewMode
     repository.saveEnabled(BlurSettings.DEFAULT_ENABLED)
     repository.saveBlurRadius(BlurSettings.DEFAULT_BLUR_RADIUS)
     repository.saveSaturation(BlurSettings.DEFAULT_SATURATION)
+    repository.saveBlurMode(BlurMode.AUTO)
     _uiState.update {
       it.copy(
         settings =
@@ -99,6 +121,7 @@ class BlurTunerViewModel(private val repository: BlurPrefsRepository) : ViewMode
             enabled = BlurSettings.DEFAULT_ENABLED,
             blurRadius = BlurSettings.DEFAULT_BLUR_RADIUS,
             saturation = BlurSettings.DEFAULT_SATURATION,
+            blurMode = BlurMode.AUTO,
           )
       )
     }

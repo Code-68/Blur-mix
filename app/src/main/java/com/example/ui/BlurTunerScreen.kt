@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -80,8 +81,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.BlurMode
 import com.example.data.BlurPreset
 import com.example.data.BlurSettings
+import com.example.data.DeviceDiagnostics
 import com.example.ui.components.LiveBlurPreviewCard
 import com.example.ui.theme.StatusActiveGreen
 import com.example.ui.theme.StatusWarningAmber
@@ -96,6 +99,7 @@ fun BlurTunerScreen(
   onStepBlurRadius: (Int) -> Unit,
   onSaturationChange: (Int) -> Unit,
   onStepSaturation: (Int) -> Unit,
+  onBlurModeChange: (BlurMode) -> Unit,
   onSelectPreset: (BlurPreset) -> Unit,
   onResetDefaults: () -> Unit,
   onToggleHooksExpanded: () -> Unit,
@@ -163,8 +167,9 @@ fun BlurTunerScreen(
                 blurRadius = uiState.settings.blurRadius,
                 saturation = uiState.settings.saturation,
               )
-              HooksInfoCard(
+              HooksAndDiagnosticsCard(
                 expanded = uiState.hooksExpanded,
+                diagnostics = uiState.diagnostics,
                 onToggle = onToggleHooksExpanded,
               )
             }
@@ -188,6 +193,12 @@ fun BlurTunerScreen(
                 onStepBlurRadius = onStepBlurRadius,
                 onSaturationChange = onSaturationChange,
                 onStepSaturation = onStepSaturation,
+              )
+              BlurModeSelectorCard(
+                selectedMode = uiState.settings.blurMode,
+                enabled = uiState.settings.enabled,
+                showNoSfHint = uiState.diagnostics.sfBackgroundBlurSupported == false,
+                onModeSelected = onBlurModeChange,
               )
               ActionButtonsRow(
                 isRestarting = uiState.isRestarting,
@@ -228,8 +239,15 @@ fun BlurTunerScreen(
               onSaturationChange = onSaturationChange,
               onStepSaturation = onStepSaturation,
             )
-            HooksInfoCard(
+            BlurModeSelectorCard(
+              selectedMode = uiState.settings.blurMode,
+              enabled = uiState.settings.enabled,
+              showNoSfHint = uiState.diagnostics.sfBackgroundBlurSupported == false,
+              onModeSelected = onBlurModeChange,
+            )
+            HooksAndDiagnosticsCard(
               expanded = uiState.hooksExpanded,
+              diagnostics = uiState.diagnostics,
               onToggle = onToggleHooksExpanded,
             )
             ActionButtonsRow(
@@ -499,6 +517,69 @@ private fun TuningSlidersCard(
 }
 
 @Composable
+private fun BlurModeSelectorCard(
+  selectedMode: BlurMode,
+  enabled: Boolean,
+  showNoSfHint: Boolean,
+  onModeSelected: (BlurMode) -> Unit,
+) {
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surface,
+    tonalElevation = 1.dp,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Tune,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.secondary,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.blur_mode_label),
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+
+      LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(BlurMode.entries, key = { it.name }) { mode ->
+          FilterChip(
+            selected = selectedMode == mode,
+            enabled = enabled,
+            onClick = { onModeSelected(mode) },
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("blur_mode_${mode.name}"),
+            label = { Text(text = stringResource(mode.labelResId)) },
+            colors =
+              FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+              ),
+          )
+        }
+      }
+
+      if (showNoSfHint) {
+        Text(
+          text = stringResource(R.string.blur_mode_hint_no_sf),
+          style = MaterialTheme.typography.bodyMedium,
+          color = StatusWarningAmber,
+        )
+      }
+    }
+  }
+}
+
+@Composable
 private fun ParameterSliderControl(
   title: String,
   valueText: String,
@@ -610,16 +691,17 @@ private fun ParameterSliderControl(
 }
 
 @Composable
-private fun HooksInfoCard(
+private fun HooksAndDiagnosticsCard(
   expanded: Boolean,
+  diagnostics: DeviceDiagnostics,
   onToggle: () -> Unit,
 ) {
   val hookItems =
     listOf(
-      "ActivityManager.isLowRamDevice()" to "Returns false",
-      "ActivityManager.getMemoryInfo()" to "Spoofs ≥ 8 GB RAM",
-      "SemFloatingFeature" to "Forces BLUR = true / HighEnd",
-      "SemBlurInfo.Builder" to "Overrides radius & ColorCurve",
+      "ActivityManager & Process.getTotalMemory" to "Spoofs 8 GB / non-low-RAM",
+      "SemFloatingFeature & AnimationType" to "BLUR = true, HighEnd",
+      "Rune / LauncherFeature & Settings" to "Bypasses One UI 5/6/7 gates",
+      "SemBlurInfo.Builder & ColorCurve" to "Overrides mode, radius, saturation",
     )
 
   Surface(
@@ -649,7 +731,7 @@ private fun HooksInfoCard(
             modifier = Modifier.size(20.dp),
           )
           Text(
-            text = stringResource(R.string.hooks_section_title),
+            text = stringResource(R.string.diagnostics_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
           )
@@ -670,6 +752,45 @@ private fun HooksInfoCard(
           modifier = Modifier.padding(top = 12.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+          DiagnosticRow(
+            label = stringResource(R.string.diag_ram_label),
+            value =
+              "${diagnostics.totalRamGb} (lowRam=${diagnostics.isLowRamDevice})",
+          )
+          DiagnosticRow(
+            label = stringResource(R.string.diag_sf_blur_label),
+            value =
+              when (diagnostics.sfBackgroundBlurSupported) {
+                true -> "Supported (1)"
+                false -> "Disabled (0)"
+                null -> "Unset"
+              },
+          )
+          DiagnosticRow(
+            label = stringResource(R.string.diag_cross_window_label),
+            value =
+              when (diagnostics.crossWindowBlurEnabled) {
+                true -> "Enabled"
+                false -> "Disabled"
+                null -> "N/A"
+              },
+          )
+          DiagnosticRow(
+            label = stringResource(R.string.diag_launcher_label),
+            value = diagnostics.launcherVersion ?: stringResource(R.string.diag_not_installed),
+          )
+
+          HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+          )
+
+          Text(
+            text = stringResource(R.string.hooks_section_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+
           hookItems.forEach { (method, effect) ->
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -693,6 +814,26 @@ private fun HooksInfoCard(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun DiagnosticRow(label: String, value: String) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+      text = value,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
   }
 }
 
