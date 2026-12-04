@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Blur Tuner</string>
+    <string name="app_subtitle">One UI Home Widget Blur</string>
+    <string name="xposed_description">Enables One UI Home widget blur on 4GB RAM devices with radius and saturation controls</string>
+    <string name="status_lsposed_ready">LSPosed Shared Prefs Ready</string>
+    <string name="status_lsposed_private">Module Inactive — Private Mode</string>
+    <string name="status_lsposed_private_hint">Enable Blur Tuner in LSPosed Manager for com.sec.android.app.launcher, then reopen this app.</string>
+    <string name="target_package_label">Target: com.sec.android.app.launcher</string>
+    <string name="preview_title">Live Glass Preview</string>
+    <string name="preview_widget_city">Seoul</string>
+    <string name="preview_widget_temp">19°</string>
+    <string name="preview_widget_condition">Clear Frost</string>
+    <string name="preview_bypass_badge">Override Off</string>
+    <string name="enable_override_title">Enable Widget Blur Override</string>
+    <string name="enable_override_subtitle">Bypasses low-RAM checks and applies custom radius &amp; color curve</string>
+    <string name="blur_radius_label">Blur Radius</string>
+    <string name="saturation_label">Color Saturation</string>
+    <string name="presets_label">Quick Presets</string>
+    <string name="preset_subtle">Subtle Frost</string>
+    <string name="preset_stock">One UI Stock</string>
+    <string name="preset_vibrant">Vibrant Glass</string>
+    <string name="preset_max">Deep Frosted</string>
+    <string name="hooks_section_title">Active Launcher Hooks</string>
+    <string name="restart_launcher_button">Restart One UI Home</string>
+    <string name="restarting_launcher_button">Restarting One UI Home…</string>
+    <string name="restart_success">One UI Home restarted</string>
+    <string name="restart_failed">Root restart failed: %1$s</string>
+    <string name="reset_defaults">Reset</string>
+    <string name="cd_decrease_radius">Decrease blur radius</string>
+    <string name="cd_increase_radius">Increase blur radius</string>
+    <string name="cd_decrease_saturation">Decrease saturation</string>
+    <string name="cd_increase_saturation">Increase saturation</string>
+    <string name="cd_wallpaper_preview">Simulated One UI Home wallpaper behind frosted widget card</string>
+</resources>

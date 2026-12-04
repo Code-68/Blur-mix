@@ -1,0 +1,6 @@
+{
+  "name": "Blur Tuner",
+  "description": "LSPosed module and visual tuner for One UI Home widget blur radius and color saturation on 4GB RAM devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
